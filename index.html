@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06111f">
+<meta name="description" content="JARVIS — a personal AI assistant interface.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/jarvis-192.png">
+<link rel="apple-touch-icon" href="icons/jarvis-192.png">
+<title>J.A.R.V.I.S. — Personal Assistant</title>
+<style>
+:root{--bg:#050b14;--panel:#0a1726;--line:#123d59;--cyan:#55dcff;--blue:#188ed1;--muted:#83a7bb;--text:#e8f7ff;--gold:#e6c78a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#123451 0,#071321 43%,#030811 100%);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:4;background:#06111feF;border-bottom:1px solid #16405a;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(14px)}
+.brand{display:flex;gap:10px;align-items:center}.brand img{width:38px;height:38px}.brand strong{letter-spacing:.18em;font-size:14px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.22em}
+.header-actions{display:flex;gap:8px}.iconbtn,.secondary{background:#0b2032;color:var(--cyan);border:1px solid #1b526f;border-radius:12px;padding:9px 12px}
+main{max-width:850px;margin:auto;padding:20px 14px 120px}
+.hero{text-align:center;padding:16px 0 22px}.reactor{width:158px;height:158px;margin:0 auto 14px;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle,#a7f5ff 0 2%,#1d9ed1 4%,#063d69 19%,#061b32 38%,transparent 62%);filter:drop-shadow(0 0 18px #159bdc88)}
+.reactor:before,.reactor:after{content:"";position:absolute;border:1px solid #45cfff88;border-radius:50%;inset:8px;box-shadow:0 0 18px #159bdc55,inset 0 0 18px #159bdc44;animation:spin 12s linear infinite}
+.reactor:after{inset:21px;border-style:dashed;animation:spin 18s linear infinite reverse}
+.core{width:53px;height:53px;border:2px solid #b8f7ff;border-radius:50%;box-shadow:0 0 28px #42cfff;background:#4bd7ff33}
+@keyframes spin{to{transform:rotate(360deg)}}
+.eyebrow{font-size:10px;letter-spacing:.28em;color:var(--cyan)}h1{font-size:clamp(23px,6vw,32px);letter-spacing:.12em;margin:5px 0} .status{color:var(--muted);font-size:12px}
+.status b{color:#7ef2cb;font-weight:600}
+.panel{background:linear-gradient(145deg,#0b1d2dE8,#071321F2);border:1px solid #16445e;border-radius:18px;box-shadow:0 12px 40px #0005;margin:12px 0;overflow:hidden}
+.panel-head{padding:13px 16px;border-bottom:1px solid #15364d;display:flex;justify-content:space-between;align-items:center;color:var(--cyan);font-size:11px;letter-spacing:.16em}
+.chat{min-height:190px;max-height:48vh;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:12px 14px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.jarvis{align-self:flex-start;background:#0c263a;border:1px solid #1c526e;border-bottom-left-radius:4px}
+.msg.user{align-self:flex-end;background:#123c59;border:1px solid #2476a0;border-bottom-right-radius:4px}
+.msg .who{font-size:10px;letter-spacing:.16em;color:#75dfff;margin-bottom:4px}
+.composer{display:flex;gap:8px;padding:12px;border-top:1px solid #15364d}
+.composer input{min-width:0;flex:1;background:#06111e;border:1px solid #1a4965;border-radius:12px;padding:12px;color:white;outline:none}
+.primary{background:linear-gradient(135deg,#1c9ed5,#12649d);color:white;border:1px solid #4bcfff;border-radius:12px;padding:10px 16px;font-weight:650}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}.toolbar button{font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
+.tile{border:1px solid #16445e;background:#091a2a;border-radius:14px;padding:13px}.tile strong{display:block;color:#a8edff;font-size:12px;letter-spacing:.1em}.tile span{font-size:12px;color:var(--muted)}
+.settings{padding:14px;display:grid;gap:12px}.field label{display:block;color:#9ec7da;font-size:12px;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;background:#06111e;color:white;border:1px solid #1b4b67;border-radius:10px;padding:10px}.field textarea{min-height:68px;resize:vertical}
+.note{font-size:11px;color:#91afbf}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toggle{display:flex;align-items:center;gap:8px;color:#b6d2df;font-size:13px}
+footer{text-align:center;color:#66899c;font-size:10px;padding:18px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{padding-top:28px}.reactor{width:180px;height:180px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><img src="icons/jarvis-192.png" alt=""><div><strong>J.A.R.V.I.S.</strong><small>PERSONAL ASSISTANT</small></div></div>
+ <div class="header-actions"><button class="iconbtn" id="settingsBtn" aria-label="Settings">⚙</button><button class="iconbtn" id="installBtn" hidden>＋ Install</button></div>
+</header>
+<main>
+ <section class="hero">
+  <div class="reactor"><div class="core"></div></div>
+  <div class="eyebrow">STARK INTERFACE • MK IV</div>
+  <h1>AT YOUR SERVICE</h1>
+  <div class="status"><b>● SYSTEM ONLINE</b> <span id="connection">• LOCAL MODE</span></div>
+ </section>
+ <section class="panel">
+  <div class="panel-head"><span>CONVERSATION</span><span id="clock">READY</span></div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <div class="composer"><input id="message" placeholder="What can I help you with, sir?" autocomplete="off"><button class="primary" id="send">SEND</button></div>
+  <div class="toolbar"><button class="secondary" id="speakLast">▶ Speak last reply</button><button class="secondary" id="clearChat">Clear conversation</button></div>
+ </section>
+ <section class="panel">
+  <div class="panel-head"><span>SYSTEMS</span><span>QUICK ACCESS</span></div>
+  <div class="grid">
+   <div class="tile"><strong>01 / REASON</strong><span>Ask, analyse and explore ideas.</span></div>
+   <div class="tile"><strong>02 / STUDY</strong><span>Break down difficult topics.</span></div>
+   <div class="tile"><strong>03 / NOTES</strong><span>Keep useful notes on this device.</span></div>
+   <div class="tile"><strong>04 / VOICE</strong><span>British speech output where available.</span></div>
+  </div>
+ </section>
+ <section class="panel" id="settings">
+  <div class="panel-head"><span>CONFIGURATION</span><span>PERSONALITY & VOICE</span></div>
+  <div class="settings">
+   <div class="field"><label for="voice">Spoken voice (choose an English UK male voice if available)</label><select id="voice"><option value="">System default</option></select><div class="note">Available voices depend on Android's installed speech services. The app cannot manufacture a voice your phone does not provide.</div></div>
+   <div class="row"><label class="toggle"><input type="checkbox" id="autoSpeak" checked> Speak replies automatically</label><label class="toggle"><input type="checkbox" id="formal" checked> Alfred-style manner</label></div>
+   <div class="field"><label for="nickname">How should JARVIS address you?</label><input id="nickname" maxlength="30" placeholder="Sir"></div>
+   <div class="field"><label for="backend">Secure AI backend URL (optional)</label><input id="backend" type="url" placeholder="https://your-secure-backend.example"><div class="note">Leave blank for local demo mode. A real AI requires a secure server connection; never paste an API key into this app.</div></div>
+   <div class="field"><label for="notes">Personal notes / preferences (stored on this device)</label><textarea id="notes" placeholder="Things JARVIS should keep in mind..."></textarea></div>
+   <div class="row"><button class="primary" id="saveSettings">SAVE SETTINGS</button><button class="secondary" id="testVoice">TEST VOICE</button></div>
+   <p class="note">Privacy: conversation history and notes are stored in this browser on this device. If you connect a backend, messages are sent to that server.</p>
+  </div>
+ </section>
+ <footer>J.A.R.V.I.S. MK IV • A personal interface, not an autonomous or conscious being.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const STORE='jarvis_mk4_v1';
+let state={history:[],voice:'',autoSpeak:true,formal:true,nickname:'Sir',backend:'',notes:''};
+let lastReply='Good evening. I am at your service.';
+function load(){try{state={...state,...JSON.parse(localStorage.getItem(STORE)||'{}')}}catch(e){}}
+function persist(){localStorage.setItem(STORE,JSON.stringify(state))}
+function addMessage(text,who,save=true){const el=document.createElement('div');el.className='msg '+who;const tag=document.createElement('div');tag.className='who';tag.textContent=who==='user'?'YOU':'JARVIS';const body=document.createElement('div');body.textContent=text;el.append(tag,body);$('chat').append(el);$('chat').scrollTop=$('chat').scrollHeight;if(save){state.history.push({text,who});state.history=state.history.slice(-80);persist()} }
+function greeting(){return `Good evening. JARVIS systems are online. How may I be of assistance${state.nickname?`, ${state.nickname}`:''}?`}
+function localReply(q){
+ const s=q.trim(),l=s.toLowerCase();
+ if(/^(hi|hello|hey|good morning|good evening)\b/.test(l))return greeting();
+ if(/\b(time|clock)\b/.test(l)&&/\b(what|tell|current|is it)\b/.test(l))return `The time is ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}.`;
+ if(/\b(date|day)\b/.test(l)&&/\b(what|today|current|is it)\b/.test(l))return `Today is ${new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})}.`;
+ if(/\b(youtube)\b/.test(l)){window.open('https://m.youtube.com','_blank');return 'Opening YouTube. Do let me know what you would like to find.'}
+ if(/\b(search|google)\b/.test(l)){window.open('https://www.google.com/search?q='+encodeURIComponent(s.replace(/^(search|google)\s*/i,'')),'_blank');return 'I have opened a web search for that.'}
+ if(/\b(note|remember)\b/.test(l)){state.notes=(state.notes?state.notes+'\n':'')+s;persist();$('notes').value=state.notes;return 'I have added that to your local notes.'}
+ if(/\b(clear|delete)\b/.test(l)&&/\bnotes\b/.test(l)){state.notes='';persist();$('notes').value='';return 'Your local notes have been cleared.'}
+ if(/\b(capabilit|what can you do)\b/.test(l))return 'In this local build I can speak replies, keep notes on this device, open searches and handle a few simple requests. For genuine advanced reasoning, research and conversational intelligence, connect a secure AI backend in Settings.';
+ if(/\bwho are you\b/.test(l))return 'I am JARVIS: your personal assistant interface. Composed, discreet and ready to help. My personality is simulated; I do not possess consciousness or genuine emotions.';
+ return `Certainly. I can help you think that through, ${state.nickname||'sir'}. However, this version is currently in local demonstration mode and is not connected to an advanced AI model. Connect a secure AI backend in Settings to enable genuine AI conversations. I would rather be candid than pretend to know what I do not.`;
+}
+async function getReply(q){
+ if(state.backend){try{const r=await fetch(state.backend,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,personality:'You are JARVIS, a composed, highly capable British gentleman assistant inspired by Alfred: articulate, tactful, subtly witty, emotionally perceptive, honest, clear and helpful. Use refined but understandable British English. Correct mistakes gently. Never claim genuine feelings or consciousness. Use the user notes as context: '+state.notes})});if(!r.ok)throw Error('Server returned '+r.status);const d=await r.json();return d.reply||d.response||d.message||'I received an empty response from the AI service.'}catch(e){return 'I could not reach the AI service. Please check the secure backend URL and your connection. ('+e.message+')'}}
+ return localReply(q);
+}
+async function send(){const q=$('message').value.trim();if(!q)return;$('message').value='';addMessage(q,'user');$('send').disabled=true;$('send').textContent='…';let a=await getReply(q);lastReply=a;addMessage(a,'jarvis');if(state.autoSpeak)speak(a);$('send').disabled=false;$('send').textContent='SEND'}
+function getVoices(){if(!('speechSynthesis'in window))return;const list=speechSynthesis.getVoices();const sel=$('voice');const chosen=state.voice;sel.innerHTML='<option value="">System default</option>';list.forEach((v,i)=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+' — '+v.lang;sel.append(o)});sel.value=chosen}
+function speak(t){if(!('speechSynthesis'in window)){addMessage('Speech output is not supported by this browser.','jarvis');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices().find(x=>x.name===state.voice);if(v)u.voice=v;else{u.lang='en-GB';u.rate=.91;u.pitch=.88}u.rate=.92;u.pitch=.88;speechSynthesis.speak(u)}
+function init(){load();$('nickname').value=state.nickname;$('backend').value=state.backend;$('notes').value=state.notes;$('autoSpeak').checked=state.autoSpeak;$('formal').checked=state.formal;getVoices();if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=getVoices;
+ state.history.forEach(m=>addMessage(m.text,m.who,false));if(!state.history.length){lastReply=greeting();addMessage(lastReply,'jarvis',false)}else{const last=[...state.history].reverse().find(x=>x.who==='jarvis');if(last)lastReply=last.text}
+ $('send').addEventListener('click',send);$('message').addEventListener('keydown',e=>{if(e.key==='Enter')send()});$('speakLast').onclick=()=>speak(lastReply);$('testVoice').onclick=()=>speak('Good evening. I trust everything is proceeding satisfactorily. How may I be of assistance?');$('saveSettings').onclick=()=>{state.voice=$('voice').value;state.autoSpeak=$('autoSpeak').checked;state.formal=$('formal').checked;state.nickname=$('nickname').value.trim()||'Sir';state.backend=$('backend').value.trim();state.notes=$('notes').value;persist();$('connection').textContent=state.backend?'• AI BACKEND CONFIGURED':'• LOCAL MODE';addMessage('Settings saved, sir.','jarvis')};$('clearChat').onclick=()=>{state.history=[];persist();$('chat').innerHTML='';lastReply=greeting();addMessage(lastReply,'jarvis')};$('settingsBtn').onclick=()=>$('settings').scrollIntoView({behavior:'smooth'});$('clock').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('connection').textContent=state.backend?'• AI BACKEND CONFIGURED':'• LOCAL MODE';}
+let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').hidden=false});$('installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').hidden=true}else alert('In Chrome, open the ⋮ menu and choose “Add to Home screen” or “Install app”.')};
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+init();
+</script>
+</body></html>
